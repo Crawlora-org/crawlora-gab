@@ -1,0 +1,2475 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "gab.ResponseDoc": {
+      "properties": {
+        "code": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "object"
+        },
+        "msg": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/gab/account": {
+      "get": {
+        "description": "Returns one Gab account by its numeric id, from /api/v1/accounts/:id.",
+        "operationId": "gab-account",
+        "parameters": [
+          {
+            "description": "Numeric Gab account id (from gab_account_lookup).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Gab account by id",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/account/feed": {
+      "get": {
+        "description": "Returns a Gab profile's feed as the web profile page loads it, from /api/v2/accounts/:id/statuses, sorted newest, newest without reposts or top posts of a period, optionally only comments or only media. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-account-feed",
+        "parameters": [
+          {
+            "description": "Numeric Gab account id (from gab_account_lookup).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Feed order: newest, no-reposts (newest without reposts) or top posts of today, the week, month, year or all time. Default newest. Allowed values: newest, no-reposts, top_today, top_weekly, top_monthly, top_yearly, top_all_time.",
+            "enum": [
+              "newest",
+              "no-reposts",
+              "top_today",
+              "top_weekly",
+              "top_monthly",
+              "top_yearly",
+              "top_all_time"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "Only the account's comments (replies) when true.",
+            "in": "query",
+            "name": "only_comments",
+            "type": "boolean"
+          },
+          {
+            "description": "Only posts with media when true.",
+            "in": "query",
+            "name": "only_media",
+            "type": "boolean"
+          },
+          {
+            "description": "Return posts older than this id; pass next.max_id from the previous page.",
+            "in": "query",
+            "name": "max_id",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of posts; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Gab profile feed with sorting",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/account/lookup": {
+      "get": {
+        "description": "Returns one Gab account (display name, bio, avatar, header, follower, following and post counts, verification, pro and donor flags and every other upstream field) for a username, from Gab's /api/v1/account_by_username/:username.",
+        "operationId": "gab-account-lookup",
+        "parameters": [
+          {
+            "description": "Gab username without the leading @.",
+            "in": "query",
+            "name": "username",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Look up a Gab account by username",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/account/statuses": {
+      "get": {
+        "description": "Returns a page of an account's posts, newest first, with media, cards, polls, group and engagement counts, from /api/v1/accounts/:id/statuses, optionally only pinned posts or posts with media.",
+        "operationId": "gab-account-statuses",
+        "parameters": [
+          {
+            "description": "Numeric Gab account id (from gab_account_lookup).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Return posts older than this id; pass next.max_id from the previous page.",
+            "in": "query",
+            "name": "max_id",
+            "type": "string"
+          },
+          {
+            "description": "Only the account's pinned posts when true.",
+            "in": "query",
+            "name": "pinned",
+            "type": "boolean"
+          },
+          {
+            "description": "Only posts with media attachments when true.",
+            "in": "query",
+            "name": "only_media",
+            "type": "boolean"
+          },
+          {
+            "description": "Leave out replies when true.",
+            "in": "query",
+            "name": "exclude_replies",
+            "type": "boolean"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a Gab account's posts",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/business": {
+      "get": {
+        "description": "Returns one business directory listing with its full details, from /api/v1/businesses/:id.",
+        "operationId": "gab-business",
+        "parameters": [
+          {
+            "description": "Numeric business id from gab_business_search or gab_business_browse.",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get one Gab business listing",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/business/browse": {
+      "get": {
+        "description": "Returns the business directory front page: recent businesses and businesses grouped by category, from /api/v1/business_browse.",
+        "operationId": "gab-business-browse",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Browse the Gab business directory",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/business/categories": {
+      "get": {
+        "description": "Returns every category of Gab's business directory (id, name, slug, description, parent), from /api/v1/business_categories; use the ids or slugs in gab_business_search.",
+        "operationId": "gab-business-categories",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab business directory categories",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/business/search": {
+      "get": {
+        "description": "Returns a page of businesses (name, description, category, location, links) matching a query or category, from /api/v1/business_search.",
+        "operationId": "gab-business-search",
+        "parameters": [
+          {
+            "description": "Search text.",
+            "in": "query",
+            "name": "query",
+            "type": "string"
+          },
+          {
+            "description": "Category id from gab_business_categories.",
+            "in": "query",
+            "name": "category_id",
+            "type": "string"
+          },
+          {
+            "description": "Category slug from gab_business_categories.",
+            "in": "query",
+            "name": "category_slug",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of businesses; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search the Gab business directory",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/custom-emojis": {
+      "get": {
+        "description": "Returns every custom emoji Gab offers (shortcode, image URL, static URL), from /api/v1/custom_emojis.",
+        "operationId": "gab-custom-emojis",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab's custom emojis",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/explore": {
+      "get": {
+        "description": "Returns Gab's public explore feed, from /api/v2/timelines/explore, sorted hot, rising or top posts of a period. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-explore",
+        "parameters": [
+          {
+            "description": "Feed order: hot, rising, or top posts of today, the week, month, year or all time. Default hot. Allowed values: hot, rising, top_today, top_weekly, top_monthly, top_yearly, top_all_time.",
+            "enum": [
+              "hot",
+              "rising",
+              "top_today",
+              "top_weekly",
+              "top_monthly",
+              "top_yearly",
+              "top_all_time"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of posts; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Gab's explore feed",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/group": {
+      "get": {
+        "description": "Returns one group (title, description, cover image, member count, category, slug, privacy, moderation and visibility flags, rules), from /api/v1/groups/:id.",
+        "operationId": "gab-group",
+        "parameters": [
+          {
+            "description": "Numeric group id.",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Gab group",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/group/categories": {
+      "get": {
+        "description": "Returns every Gab group category (id and name such as News, Sports, Politics), from /api/v1/group_categories.",
+        "operationId": "gab-group-categories",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab group categories",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/group/pins": {
+      "get": {
+        "description": "Returns the posts a group's moderators pinned, from /api/v2/timelines/group_pins/:id. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-group-pins",
+        "parameters": [
+          {
+            "description": "Numeric group id.",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Gab group's pinned posts",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/group/timeline": {
+      "get": {
+        "description": "Returns a group's posts, from /api/v2/timelines/group/:id, sorted hot, newest, recent, rising or top posts of a period. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-group-timeline",
+        "parameters": [
+          {
+            "description": "Numeric group id (from gab_groups_featured, gab_search or a post's group).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Feed order. Default newest. Allowed values: hot, newest, recent, rising, top_today, top_weekly, top_monthly, top_yearly, top_all_time.",
+            "enum": [
+              "hot",
+              "newest",
+              "recent",
+              "rising",
+              "top_today",
+              "top_weekly",
+              "top_monthly",
+              "top_yearly",
+              "top_all_time"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of posts; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Gab group's feed",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/groups/featured": {
+      "get": {
+        "description": "Returns the groups Gab features on its groups page (about 150 groups with title, description, cover, member count and category), from /api/v1/groups?tab=featured. Other tabs need a signed-in account.",
+        "operationId": "gab-groups-featured",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab's featured groups",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/marketplace/attributes": {
+      "get": {
+        "description": "Returns the attribute definitions (key, title, type and options such as gender or size) for each marketplace category group, from /api/v1/marketplace_listing_attributes.",
+        "operationId": "gab-marketplace-attributes",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab marketplace listing attributes",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/marketplace/browse": {
+      "get": {
+        "description": "Returns the marketplace front page: recent listings and listings grouped by category, from /api/v1/marketplace_listing_browse.",
+        "operationId": "gab-marketplace-browse",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Browse the Gab marketplace",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/marketplace/categories": {
+      "get": {
+        "description": "Returns every Gab marketplace category (id, name, slug, description, cover image), from /api/v1/marketplace_listing_categories.",
+        "operationId": "gab-marketplace-categories",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab marketplace categories",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/marketplace/listing": {
+      "get": {
+        "description": "Returns one marketplace listing with title, description, price, condition, media, attributes and seller, from /api/v1/marketplace_listings/:id.",
+        "operationId": "gab-marketplace-listing",
+        "parameters": [
+          {
+            "description": "Numeric listing id from gab_marketplace_search.",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get one Gab marketplace listing",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/marketplace/search": {
+      "get": {
+        "description": "Returns a page of marketplace listings (title, price, condition, media, seller) from /api/v1/marketplace_listing_search, filtered by text, category, price range, seller business or account and sorted newest, oldest or by price.",
+        "operationId": "gab-marketplace-search",
+        "parameters": [
+          {
+            "description": "Search text.",
+            "in": "query",
+            "name": "query",
+            "type": "string"
+          },
+          {
+            "description": "Category id from gab_marketplace_categories.",
+            "in": "query",
+            "name": "category_id",
+            "type": "string"
+          },
+          {
+            "description": "Category slug from gab_marketplace_categories.",
+            "in": "query",
+            "name": "category_slug",
+            "type": "string"
+          },
+          {
+            "description": "Minimum price.",
+            "in": "query",
+            "maximum": 100000000,
+            "minimum": 0,
+            "name": "price_min",
+            "type": "integer"
+          },
+          {
+            "description": "Maximum price.",
+            "in": "query",
+            "maximum": 100000000,
+            "minimum": 0,
+            "name": "price_max",
+            "type": "integer"
+          },
+          {
+            "description": "Listing order (default newest). Allowed values: newest, oldest, price-asc, price-desc.",
+            "enum": [
+              "newest",
+              "oldest",
+              "price-asc",
+              "price-desc"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "Only listings of this business.",
+            "in": "query",
+            "name": "business_id",
+            "type": "string"
+          },
+          {
+            "description": "Only listings of this account.",
+            "in": "query",
+            "name": "account_id",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of listings; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search Gab marketplace listings",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/popular": {
+      "get": {
+        "description": "Returns the 'latest from Gab' popular posts shown in the web client's news panel, from /api/v1/popular_links?type=gab.",
+        "operationId": "gab-popular",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab's popular posts",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/search": {
+      "get": {
+        "description": "Returns Gab search results of one type for a query from /api/v3/search: accounts, groups, statuses, links, feeds (lists), hashtags or businesses, or the top mix of accounts and groups.",
+        "operationId": "gab-search",
+        "parameters": [
+          {
+            "description": "Search text.",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Result type (default top). Allowed values: top, account, group, status, link, feed, hashtag, business.",
+            "enum": [
+              "top",
+              "account",
+              "group",
+              "status",
+              "link",
+              "feed",
+              "hashtag",
+              "business"
+            ],
+            "in": "query",
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "description": "Only verified accounts or groups when true.",
+            "in": "query",
+            "name": "only_verified",
+            "type": "boolean"
+          },
+          {
+            "description": "1-based page of results; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search Gab",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/status": {
+      "get": {
+        "description": "Returns one Gab post with author, content, media, preview card, poll, group, quote, reactions and engagement counts, from /api/v1/statuses/:id.",
+        "operationId": "gab-status",
+        "parameters": [
+          {
+            "description": "Numeric Gab post id (from a timeline, profile or search result).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get one Gab post",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/status/comments": {
+      "get": {
+        "description": "Returns a page of the direct comments on a post, from /api/v1/status_comments/:id, sorted newest, oldest or most liked first.",
+        "operationId": "gab-status-comments",
+        "parameters": [
+          {
+            "description": "Numeric Gab post id (from a timeline, profile or search result).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Comment order (upstream default oldest). Allowed values: oldest, newest, most-liked.",
+            "enum": [
+              "oldest",
+              "newest",
+              "most-liked"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "Continue after this comment; pass next.max_id from the previous page.",
+            "in": "query",
+            "name": "max_id",
+            "type": "string"
+          },
+          {
+            "description": "Return comments before this one; pass prev.min_id.",
+            "in": "query",
+            "name": "min_id",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List the comments on a Gab post",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/status/context": {
+      "get": {
+        "description": "Returns the ancestors and descendants (replies) of a Gab post, from /api/v1/statuses/:id/context.",
+        "operationId": "gab-status-context",
+        "parameters": [
+          {
+            "description": "Numeric Gab post id (from a timeline, profile or search result).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the thread around a Gab post",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/status/reblogged-by": {
+      "get": {
+        "description": "Returns a page of the accounts that reposted a post, from /api/v1/statuses/:id/reblogged_by.",
+        "operationId": "gab-status-reblogged-by",
+        "parameters": [
+          {
+            "description": "Numeric Gab post id (from a timeline, profile or search result).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Continue after this account; pass next.max_id from the previous page.",
+            "in": "query",
+            "name": "max_id",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List the accounts that reposted a Gab post",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/status/stats": {
+      "get": {
+        "description": "Returns a post's live counts (direct replies, replies, reposts, quotes, likes and per-reaction counts), from /api/v1/status_stats/:id.",
+        "operationId": "gab-status-stats",
+        "parameters": [
+          {
+            "description": "Numeric Gab post id (from a timeline, profile or search result).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Gab post's engagement counts",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/status/thread": {
+      "get": {
+        "description": "Returns one page of a post's replies as the web post page loads them, with total_count, has_more and the replies_map that nests replies, from /api/v2/statuses/:id/thread, sorted oldest, newest or most liked first.",
+        "operationId": "gab-status-thread",
+        "parameters": [
+          {
+            "description": "Numeric Gab post id (from a timeline, profile or search result).",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "1-based page of replies; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Reply order (upstream default oldest). Allowed values: oldest, newest, most-liked.",
+            "enum": [
+              "oldest",
+              "newest",
+              "most-liked"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a page of a Gab post's reply thread",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/suggestions/verified": {
+      "get": {
+        "description": "Returns the verified accounts Gab suggests to follow, from /api/v2/suggestions?type=verified. The related, groups, feeds and tags suggestion types need a signed-in account.",
+        "operationId": "gab-suggested-accounts",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Gab's suggested verified accounts",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/timeline/links": {
+      "get": {
+        "description": "Returns posts that share links (Gab News), from /api/v2/timelines/links, sorted hot, newest, recent or top posts of a period. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-links-timeline",
+        "parameters": [
+          {
+            "description": "Feed order. Default hot. Allowed values: hot, newest, recent, top_today, top_weekly, top_monthly, top_yearly, top_all_time.",
+            "enum": [
+              "hot",
+              "newest",
+              "recent",
+              "top_today",
+              "top_weekly",
+              "top_monthly",
+              "top_yearly",
+              "top_all_time"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of posts; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the Gab news links feed",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/timeline/polls": {
+      "get": {
+        "description": "Returns posts with polls, from /api/v2/timelines/polls, sorted hot, newest, recent, rising, most votes or top posts of a period. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-polls-timeline",
+        "parameters": [
+          {
+            "description": "Feed order. Default newest. Allowed values: hot, newest, recent, rising, most_votes, top_today, top_weekly, top_monthly, top_yearly, top_all_time.",
+            "enum": [
+              "hot",
+              "newest",
+              "recent",
+              "rising",
+              "most_votes",
+              "top_today",
+              "top_weekly",
+              "top_monthly",
+              "top_yearly",
+              "top_all_time"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of posts; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the Gab polls feed",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/timeline/pro": {
+      "get": {
+        "description": "Returns posts by Gab PRO members, from /api/v2/timelines/pro, sorted hot, newest, recent activity or top posts of a period, optionally only photo posts. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-pro-timeline",
+        "parameters": [
+          {
+            "description": "Feed order: hot, newest, recent (latest comment activity) or top posts of a period. Default hot. Allowed values: hot, newest, recent, top_today, top_weekly, top_monthly, top_yearly, top_all_time.",
+            "enum": [
+              "hot",
+              "newest",
+              "recent",
+              "top_today",
+              "top_weekly",
+              "top_monthly",
+              "top_yearly",
+              "top_all_time"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "photos for photo posts only. Allowed values: photos.",
+            "enum": [
+              "photos"
+            ],
+            "in": "query",
+            "name": "media_type",
+            "type": "string"
+          },
+          {
+            "description": "1-based page of posts; pass next.page from the previous page.",
+            "in": "query",
+            "maximum": 1000,
+            "minimum": 1,
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the Gab PRO feed",
+        "tags": [
+          "gab"
+        ]
+      }
+    },
+    "/gab/timeline/video": {
+      "get": {
+        "description": "Returns video posts, or short clips with media_type=clips, from /api/v2/timelines/video, newest first or top posts of a period. The upstream sends Gab's compact timeline format; it is expanded with the web client's own key mapping into full posts with author, group, media, preview card and poll attached.",
+        "operationId": "gab-video-timeline",
+        "parameters": [
+          {
+            "description": "Feed order. Default newest. Allowed values: newest, top_today, top_weekly, top_monthly, top_yearly, top_all_time.",
+            "enum": [
+              "newest",
+              "top_today",
+              "top_weekly",
+              "top_monthly",
+              "top_yearly",
+              "top_all_time"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string"
+          },
+          {
+            "description": "clips for short vertical videos only. Allowed values: clips.",
+            "enum": [
+              "clips"
+            ],
+            "in": "query",
+            "name": "media_type",
+            "type": "string"
+          },
+          {
+            "description": "Return posts older than this id; pass next.max_id from the previous page.",
+            "in": "query",
+            "name": "max_id",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/gab.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the Gab video feed",
+        "tags": [
+          "gab"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "gab"
+    }
+  ]
+}
